@@ -47,6 +47,7 @@ function AdminProcedimientos() {
   const [revision, setRevision] = useState(0);
   const [mensaje, setMensaje] = useState('');
   const [error, setError] = useState('');
+  const [versionPara, setVersionPara] = useState<Procedimiento | null>(null);
 
   async function crear(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -70,6 +71,28 @@ function AdminProcedimientos() {
     }
   }
 
+  async function crearVersion(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (!versionPara) return;
+    const datos = new FormData(evento.currentTarget);
+    setMensaje(''); setError('');
+    try {
+      await modificar('/api/admin/procedimientos/' + versionPara.id + '/version', 'POST', {
+        categoriaId: Number(datos.get('categoriaId')),
+        oficinaId: Number(datos.get('oficinaId')),
+        nombre: String(datos.get('nombre') ?? '').trim(),
+        descripcion: String(datos.get('descripcion') ?? '').trim(),
+        costo: Number(datos.get('costo')),
+        plazoDiasHabiles: Number(datos.get('plazoDiasHabiles')),
+      });
+      setMensaje('Nueva versión creada.');
+      setVersionPara(null);
+      setRevision(r => r + 1);
+    } catch {
+      setError('No se pudo crear la nueva versión.');
+    }
+  }
+
   return <>
     <h2>Procedimientos</h2>
     {mensaje && <p role="status">{mensaje}</p>}
@@ -83,8 +106,35 @@ function AdminProcedimientos() {
           <h3>{p.nombre}</h3>
           <p>{p.oficina} · S/ {p.costo} · {p.plazoDiasHabiles} días</p>
         </div>
+        <div className="form-actions">
+          <button className="button button-outline" type="button"
+            onClick={() => setVersionPara(p)}>Nueva versión</button>
+        </div>
       </li>
     ))}</ul>}
+    {versionPara && <form className="card formulario" onSubmit={crearVersion} key={versionPara.id}>
+      <h3>Nueva versión de {versionPara.codigo}</h3>
+      <label>Nombre<input name="nombre" defaultValue={versionPara.nombre} required maxLength={180} /></label>
+      <label>Descripción<textarea name="descripcion" defaultValue={versionPara.nombre} required maxLength={1000} rows={3} /></label>
+      <label>Categoría
+        <select name="categoriaId" defaultValue={''} required>
+          <option value="">Seleccionar</option>
+          {categorias.state === 'ready' && categorias.data.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+        </select>
+      </label>
+      <label>Oficina
+        <select name="oficinaId" defaultValue={''} required>
+          <option value="">Seleccionar</option>
+          {oficinas.state === 'ready' && oficinas.data.map(o => <option key={o.id} value={o.id}>{o.nombre}</option>)}
+        </select>
+      </label>
+      <label>Costo (S/)<input name="costo" type="number" step="0.01" min="0" defaultValue={versionPara.costo} required /></label>
+      <label>Plazo (días hábiles)<input name="plazoDiasHabiles" type="number" min="1" defaultValue={versionPara.plazoDiasHabiles} required /></label>
+      <div className="form-actions">
+        <button className="button" type="submit">Crear versión</button>
+        <button className="button button-outline" type="button" onClick={() => setVersionPara(null)}>Cancelar</button>
+      </div>
+    </form>}
     <h3>Crear procedimiento</h3>
     <form className="card formulario" onSubmit={crear}>
       <label>Código<input name="codigo" required maxLength={40} /></label>
@@ -212,13 +262,46 @@ function AdminUsuarios() {
     }
   }
 
+  async function cambiarHabilitacion(u: Usuario) {
+    setMensaje(''); setError('');
+    try {
+      await modificar('/api/admin/usuarios/' + u.id + '/habilitacion?habilitada=' + (!u.habilitada), 'PUT', {});
+      setMensaje(u.habilitada ? 'Usuario inhabilitado.' : 'Usuario habilitado.');
+      setRevision(r => r + 1);
+    } catch {
+      setError('No se pudo cambiar el estado.');
+    }
+  }
+
+  async function cambiarClave(u: Usuario) {
+    const nueva = window.prompt('Nueva contraseña (12-72 caracteres):');
+    if (!nueva) return;
+    setMensaje(''); setError('');
+    try {
+      await modificar('/api/admin/usuarios/' + u.id + '/clave', 'PUT', { clave: nueva });
+      setMensaje('Contraseña actualizada.');
+    } catch {
+      setError('No se pudo actualizar la contraseña (¿12-72 caracteres?).');
+    }
+  }
+
   return <>
     <h2>Usuarios</h2>
     {mensaje && <p role="status">{mensaje}</p>}
     {error && <p role="alert">{error}</p>}
     {lista.state === 'ready' && <ul className="results">{lista.data.map(u => (
-      <li className="card" key={u.id}>
-        <strong>{u.correo}</strong> · {u.nombre} · {u.rol} {u.oficina ? '(' + u.oficina + ')' : ''} · {u.habilitada ? 'Activa' : 'Inhabilitada'}
+      <li className="card result" key={u.id}>
+        <div>
+          <strong>{u.correo}</strong> · {u.nombre} · {u.rol} {u.oficina ? '(' + u.oficina + ')' : ''} · {u.habilitada ? 'Activa' : 'Inhabilitada'}
+        </div>
+        <div className="form-actions">
+          <button className="button button-outline" type="button" onClick={() => void cambiarHabilitacion(u)}>
+            {u.habilitada ? 'Inhabilitar' : 'Habilitar'}
+          </button>
+          <button className="button button-outline" type="button" onClick={() => void cambiarClave(u)}>
+            Cambiar clave
+          </button>
+        </div>
       </li>
     ))}</ul>}
     <form className="card formulario" onSubmit={crear}>
@@ -272,6 +355,18 @@ function AdminRequisitos() {
     }
   }
 
+  async function eliminar(id: number) {
+    if (!window.confirm('¿Eliminar requisito?')) return;
+    setMensaje(''); setError('');
+    try {
+      await modificar('/api/admin/requisitos/' + id, 'DELETE');
+      setMensaje('Requisito eliminado.');
+      setRevision(r => r + 1);
+    } catch {
+      setError('No se pudo eliminar el requisito.');
+    }
+  }
+
   return <>
     <h2>Requisitos por versión</h2>
     <label>ID de versión
@@ -280,10 +375,15 @@ function AdminRequisitos() {
     {mensaje && <p role="status">{mensaje}</p>}
     {error && <p role="alert">{error}</p>}
     {versionId && lista.state === 'ready' && <ul className="results">{lista.data.map(r => (
-      <li className="card" key={r.id}>
-        <strong>{r.orden}. {r.nombre}</strong> {r.obligatorio ? '(obligatorio)' : '(opcional)'}
-        <p>{r.descripcion}</p>
-        {r.formatosPermitidos && <small>Formatos: {r.formatosPermitidos}</small>}
+      <li className="card result" key={r.id}>
+        <div>
+          <strong>{r.orden}. {r.nombre}</strong> {r.obligatorio ? '(obligatorio)' : '(opcional)'}
+          <p>{r.descripcion}</p>
+          {r.formatosPermitidos && <small>Formatos: {r.formatosPermitidos}</small>}
+        </div>
+        <div className="form-actions">
+          <button className="button button-outline" type="button" onClick={() => void eliminar(r.id)}>Eliminar</button>
+        </div>
       </li>
     ))}</ul>}
     <form className="card formulario" onSubmit={crear}>

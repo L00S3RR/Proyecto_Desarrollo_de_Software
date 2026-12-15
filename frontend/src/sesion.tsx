@@ -57,13 +57,14 @@ export function useSesion() {
   return sesion;
 }
 
-export function RequiereSesion({ children, rol = 'SOLICITANTE' }: { children: ReactNode; rol?: Rol }) {
+export function RequiereSesion({ children, rol = 'SOLICITANTE' }: { children: ReactNode; rol?: Rol | Rol[] }) {
   const { cuenta } = useSesion();
   const { pathname, search } = useLocation();
+  const permitidos = Array.isArray(rol) ? rol : [rol];
   if (cuenta === 'cargando') return <p role="status">Consultando sesión…</p>;
   if (cuenta === 'error') return <p role="alert">No se pudo consultar la sesión. Recarga la página para reintentar.</p>;
   if (!cuenta) return <Navigate to="/acceso" replace state={{ regreso: pathname + search }} />;
-  if (cuenta.rol !== rol) return <p role="alert">Tu cuenta no tiene acceso a esta sección. <Link to={destino(cuenta.rol)}>Volver a tu área</Link>.</p>;
+  if (!permitidos.includes(cuenta.rol)) return <p role="alert">Tu cuenta no tiene acceso a esta sección. <Link to={destino(cuenta.rol)}>Volver a tu área</Link>.</p>;
   return children;
 }
 
@@ -149,5 +150,5 @@ export function EnlaceSesion() {
     <Link to={destino(cuenta.rol)}>{secciones[cuenta.rol].titulo}</Link>
     <button className="link-button" type="button" onClick={salir} disabled={pendiente}>Cerrar sesión</button>
     {error && <span role="alert">No se pudo cerrar la sesión.</span>}
- </>;
+  </>;
 }

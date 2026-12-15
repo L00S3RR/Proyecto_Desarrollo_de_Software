@@ -23,7 +23,7 @@ const Centro = createContext({ noLeidas: 0, actualizar: () => {} });
 export function ProveedorNotificaciones({ children }: { children: ReactNode }) {
   const { cuenta } = useSesion();
   const { pathname } = useLocation();
-  const correo = cuenta && typeof cuenta === 'object' && cuenta.rol === 'SOLICITANTE' ? cuenta.correo : null;
+  const correo = cuenta && typeof cuenta === 'object' ? cuenta.correo : null;
   const [revision, setRevision] = useState(0);
   const [conteo, setConteo] = useState<{ correo: string; cantidad: number }>();
   const actualizar = () => setRevision(anterior => anterior + 1);
@@ -54,8 +54,9 @@ export function ProveedorNotificaciones({ children }: { children: ReactNode }) {
 export function EnlaceNotificaciones() {
   const { cuenta } = useSesion();
   const { noLeidas } = useContext(Centro);
-  if (!cuenta || typeof cuenta !== 'object' || cuenta.rol !== 'SOLICITANTE') return null;
-  return <Link className="enlace-notificaciones" to="/mis-tramites/notificaciones"
+  if (!cuenta || typeof cuenta !== 'object') return null;
+  const destino = cuenta.rol === 'SOLICITANTE' ? '/mis-tramites/notificaciones' : '/notificaciones';
+  return <Link className="enlace-notificaciones" to={destino}
     aria-label={noLeidas ? 'Notificaciones, sin leer: ' + noLeidas : 'Notificaciones'}>
     Notificaciones {noLeidas > 0 && <span className="aviso-contador" aria-hidden="true">{noLeidas}</span>}
   </Link>;
@@ -103,11 +104,11 @@ export function Notificaciones() {
 
   return <>
     <nav className="breadcrumb" aria-label="Ruta de navegación">
-      <Link to="/mis-tramites">Mis trámites</Link><span aria-hidden="true">/</span>
+      <Link to="/">Inicio</Link><span aria-hidden="true">/</span>
       <span aria-current="page">Notificaciones</span>
     </nav>
     <h1>Notificaciones</h1>
-    <p className="intro">Consulta las novedades de tus expedientes.</p>
+    <p className="intro">Consulta las novedades de los expedientes.</p>
     <div className="form-actions vistas-expedientes" role="group" aria-label="Filtro de notificaciones">
       <button className={soloNoLeidas ? 'button button-outline' : 'button'} type="button" aria-pressed={!soloNoLeidas}
         disabled={pendiente !== undefined} onClick={() => mostrar(false, 0)}>Todas</button>
