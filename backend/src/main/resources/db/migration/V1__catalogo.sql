@@ -32,7 +32,7 @@ CREATE TABLE version_procedimiento (
     FOREIGN KEY (oficina_id) REFERENCES oficina(id),
     CHECK (costo >= 0),
     CHECK (plazo_dias_habiles > 0),
-    CHECK (vigente_hasta > vigente_desde)
+    CHECK (vigente_hasta IS NULL OR vigente_hasta >= vigente_desde)
 );
 
 CREATE TABLE requisito (

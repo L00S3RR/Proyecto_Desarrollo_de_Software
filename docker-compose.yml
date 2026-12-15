@@ -17,6 +17,8 @@ services:
 
   backend:
     build: ./backend
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
     environment:
       TUPA_DB_URL: jdbc:mysql://mysql:3306/${TUPA_DB_NAME:-tupa_dev}
       TUPA_DB_USER: ${TUPA_DB_USER:-tupa_app}
@@ -43,7 +45,6 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
-
   frontend:
     build: ./frontend
     ports:
