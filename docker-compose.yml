@@ -1,0 +1,55 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${TUPA_DB_NAME:-tupa_dev}
+      MYSQL_USER: ${TUPA_DB_USER:-tupa_app}
+      MYSQL_PASSWORD: ${TUPA_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      TUPA_DB_URL: jdbc:mysql://mysql:3306/${TUPA_DB_NAME:-tupa_dev}
+      TUPA_DB_USER: ${TUPA_DB_USER:-tupa_app}
+      TUPA_DB_PASSWORD: ${TUPA_DB_PASSWORD}
+      TUPA_HOST: 0.0.0.0
+      TUPA_PORT: 8080
+      TUPA_COOKIE_SECURE: ${TUPA_COOKIE_SECURE:-false}
+      TUPA_ADJUNTOS_DIR: /app/.local/adjuntos
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      TUPA_DEMO_PASSWORD: ${TUPA_DEMO_PASSWORD:-}
+      TUPA_MESA_DEMO_PASSWORD: ${TUPA_MESA_DEMO_PASSWORD:-}
+      TUPA_OFICINA_DEMO_PASSWORD: ${TUPA_OFICINA_DEMO_PASSWORD:-}
+      TUPA_ADMIN_DEMO_PASSWORD: ${TUPA_ADMIN_DEMO_PASSWORD:-}
+    volumes:
+      - adjuntos_data:/app/.local/adjuntos
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+  adjuntos_data:
