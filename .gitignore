@@ -1,0 +1,15 @@
+/backend/target/
+/frontend/node_modules/
+/frontend/dist/
+/.local/
+/backend/.local/
+.env
+.env.*
+!.env.example
+
+# Documentos académicos y material interno (no se publican)
+/Bitácora - Proyecto TUPA UNSAAC (Primer Avance).pdf
+/Informe.pdf
+/Propuesta_Arquitectura_Sistema_Tramites.md
+/Proyecto Semestre 2026-2.pdf
+/README.md
