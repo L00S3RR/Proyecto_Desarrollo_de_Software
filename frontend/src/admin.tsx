@@ -41,10 +41,10 @@ function EnlaceReportes() {
 }
 
 function AdminProcedimientos() {
-  const lista = useApi<Procedimiento[]>('/api/admin/procedimientos');
+  const [revision, setRevision] = useState(0);
+  const lista = useApi<Procedimiento[]>('/api/admin/procedimientos', revision);
   const categorias = useApi<Opcion[]>('/api/admin/procedimientos/categorias');
   const oficinas = useApi<Opcion[]>('/api/admin/procedimientos/oficinas');
-  const [revision, setRevision] = useState(0);
   const [mensaje, setMensaje] = useState('');
   const [error, setError] = useState('');
   const [versionPara, setVersionPara] = useState<Procedimiento | null>(null);
@@ -160,10 +160,10 @@ function AdminProcedimientos() {
 }
 
 function AdminCategorias() {
-  const lista = useApi<Categoria[]>('/api/admin/categorias');
+  const [revision, setRevision] = useState(0);
+  const lista = useApi<Categoria[]>('/api/admin/categorias', revision);
   const [mensaje, setMensaje] = useState('');
   const [error, setError] = useState('');
-  const [revision, setRevision] = useState(0);
 
   async function crear(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -198,10 +198,10 @@ function AdminCategorias() {
 }
 
 function AdminOficinas() {
-  const lista = useApi<Oficina[]>('/api/admin/oficinas');
+  const [revision, setRevision] = useState(0);
+  const lista = useApi<Oficina[]>('/api/admin/oficinas', revision);
   const [mensaje, setMensaje] = useState('');
   const [error, setError] = useState('');
-  const [revision, setRevision] = useState(0);
 
   async function crear(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -234,11 +234,11 @@ function AdminOficinas() {
 }
 
 function AdminUsuarios() {
-  const lista = useApi<Usuario[]>('/api/admin/usuarios');
+  const [revision, setRevision] = useState(0);
+  const lista = useApi<Usuario[]>('/api/admin/usuarios', revision);
   const oficinas = useApi<Oficina[]>('/api/admin/oficinas');
   const [mensaje, setMensaje] = useState('');
   const [error, setError] = useState('');
-  const [revision, setRevision] = useState(0);
 
   async function crear(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
