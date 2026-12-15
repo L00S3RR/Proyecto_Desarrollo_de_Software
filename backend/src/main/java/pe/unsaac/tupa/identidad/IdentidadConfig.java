@@ -24,7 +24,9 @@ class IdentidadConfig {
         return http
                 .authorizeHttpRequests(reglas -> reglas
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(GET, "/api/csrf", "/api/procedimientos", "/api/procedimientos/**").permitAll()
+                        .requestMatchers(GET, "/api/csrf", "/api/procedimientos", "/api/procedimientos/**",
+        "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**",
+        "/actuator/health", "/actuator/info").permitAll()
                         .requestMatchers("/api/sesion").authenticated()
                         .requestMatchers("/api/borradores", "/api/borradores/**").hasRole("SOLICITANTE")
                         .requestMatchers("/api/tramites", "/api/tramites/**").hasRole("SOLICITANTE")
@@ -32,6 +34,7 @@ class IdentidadConfig {
                         .requestMatchers("/api/mesa/**").hasRole("MESA_PARTES")
                         .requestMatchers("/api/oficina/**").hasRole("OFICINA")
                         .requestMatchers("/api/reportes/**").hasAnyRole("ADMINISTRADOR", "OFICINA")
+                        .requestMatchers("/api/admin/**").hasRole("ADMINISTRADOR")
                         .anyRequest().denyAll())
                 .exceptionHandling(errores -> errores.authenticationEntryPoint(new HttpStatusEntryPoint(UNAUTHORIZED)))
                 .requestCache(cache -> cache.disable())
