@@ -2,7 +2,7 @@ import { createContext, type FormEvent, type ReactNode, useContext, useEffect, u
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ErrorApi, modificar } from './api';
 
-type Rol = 'SOLICITANTE' | 'MESA_PARTES' | 'OFICINA';
+type Rol = 'SOLICITANTE' | 'MESA_PARTES' | 'OFICINA' | 'ADMINISTRADOR';
 type Cuenta = { correo: string; nombre: string; rol: Rol };
 type Estado = Cuenta | 'cargando' | 'error' | null;
 type Auth = {
@@ -77,6 +77,7 @@ const secciones: Record<Rol, { ruta: string; titulo: string }> = {
   SOLICITANTE: { ruta: '/mis-tramites', titulo: 'Mis trámites' },
   MESA_PARTES: { ruta: '/mesa-de-partes', titulo: 'Mesa de partes' },
   OFICINA: { ruta: '/oficina', titulo: 'Mi oficina' },
+  ADMINISTRADOR: { ruta: '/admin', titulo: 'Administración' },
 };
 
 export function Acceso() {
@@ -148,5 +149,5 @@ export function EnlaceSesion() {
     <Link to={destino(cuenta.rol)}>{secciones[cuenta.rol].titulo}</Link>
     <button className="link-button" type="button" onClick={salir} disabled={pendiente}>Cerrar sesión</button>
     {error && <span role="alert">No se pudo cerrar la sesión.</span>}
-  </>;
+ </>;
 }
