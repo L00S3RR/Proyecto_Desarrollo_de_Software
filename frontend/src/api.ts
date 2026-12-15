@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 export class ErrorApi extends Error {
-  constructor(readonly status: number, readonly codigo?: string) {
+  constructor(readonly status: number, readonly codigo?: string, readonly detalle?: string) {
     super('Error de la API');
   }
 }
@@ -23,9 +23,10 @@ export async function modificar(url: string, method: 'POST' | 'PUT' | 'DELETE', 
   const respuesta = await fetch(url, { method, headers, body });
   if (!respuesta.ok) {
     const problema = await respuesta.json().catch(() => undefined);
-    throw new ErrorApi(respuesta.status, problema?.codigo);
+    throw new ErrorApi(respuesta.status, problema?.codigo, problema?.detail);
   }
-  if (respuesta.status !== 204) return respuesta.json();
+  const contenido = await respuesta.text();
+  return contenido ? JSON.parse(contenido) : undefined;
 }
 
 type Resource<T> =

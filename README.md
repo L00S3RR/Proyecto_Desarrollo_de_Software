@@ -53,16 +53,16 @@ Flyway crea el esquema al arrancar el backend.
 
 ### 2. Backend
 
-En PowerShell, desde `backend/`:
+Desde `backend/`, abre una terminal de PowerShell 7 y ejecuta lo siguiente.
 
 ```powershell
 $env:Path = (Join-Path $env:JAVA_HOME 'bin') + ';' + $env:Path
 $env:TUPA_DB_PASSWORD = 'TU_CLAVE_LOCAL'
 $env:SPRING_PROFILES_ACTIVE = 'dev'
-$env:TUPA_DEMO_PASSWORD = 'Solicitante2026!'
-$env:TUPA_MESA_DEMO_PASSWORD = 'MesaPartes2026!'
-$env:TUPA_OFICINA_DEMO_PASSWORD = 'Oficina2026!'
-$env:TUPA_ADMIN_DEMO_PASSWORD = 'Admin2026!'
+$env:TUPA_DEMO_PASSWORD = Read-Host 'Contraseña demo de solicitantes (mínimo 12 caracteres ASCII)' -MaskInput
+$env:TUPA_MESA_DEMO_PASSWORD = Read-Host 'Contraseña demo de mesa de partes (mínimo 12 caracteres ASCII)' -MaskInput
+$env:TUPA_OFICINA_DEMO_PASSWORD = Read-Host 'Contraseña demo de oficinas (mínimo 12 caracteres ASCII)' -MaskInput
+$env:TUPA_ADMIN_DEMO_PASSWORD = Read-Host 'Contraseña demo de administración (mínimo 12 caracteres ASCII)' -MaskInput
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -111,6 +111,20 @@ Solo existen con el perfil `dev` y la variable de contraseña correspondiente de
 | `oficina-administrativa@example.test` | Oficina (procedimientos administrativos) |
 | `admin@example.test` | Administrador (reportes) |
 
+## Reportes de trámites
+
+Entra con `admin@example.test` o con una cuenta de oficina y abre «Reportes». Administración puede consultar todas las oficinas y los expedientes pendientes de asignación. El personal de oficina ve los expedientes asignados a su propia unidad.
+
+El periodo inicial va desde el primer día del mes hasta hoy. El reporte incluye ambas fechas según el horario de Lima y toma como referencia la fecha de presentación. Los totales se agrupan por estado y oficina actuales. «Activos» incluye los expedientes aún sin cerrar, aunque estén resueltos. Los borradores quedan fuera del conteo.
+
+## Administración y ayuda
+
+Entra como `admin@example.test` y abre «Administración».
+
+- En «Mantener catálogo TUPA» puedes crear categorías y procedimientos, editar el costo, el plazo y los requisitos, y retirar o volver a publicar una ficha. Cada edición guarda una nueva versión. Los expedientes ya presentados conservan la ficha y los requisitos originales.
+- En «Gestionar cuentas y roles» puedes registrar cuentas, cambiar el rol, asignar una oficina, habilitar o deshabilitar el acceso y renovar la contraseña. Los cambios de acceso cierran la sesión anterior de la cuenta afectada. En «Gestionar oficinas» puedes crear o renombrar unidades.
+- En «Responder tickets de ayuda», administración consulta los tickets y guarda una respuesta por consulta. El solicitante abre «Centro de ayuda» desde «Mis trámites» para enviar una consulta y ver sus propios tickets y respuestas.
+
 ## API
 
 Todas las escrituras requieren el token CSRF obtenido en `GET /api/csrf`, enviado en la cabecera que indique la respuesta.
@@ -146,6 +160,28 @@ Todas las escrituras requieren el token CSRF obtenido en `GET /api/csrf`, enviad
 | GET | `/api/notificaciones/resumen` | solicitante |
 | PUT | `/api/notificaciones/{id}/lectura` | solicitante |
 | GET | `/api/reportes/tramites?desde=&hasta=&estado=&oficinaId=` | administrador / oficina |
+| GET/POST | `/api/admin/catalogo/procedimientos` y `/api/admin/catalogo/categorias` | administrador |
+| GET | `/api/admin/catalogo/procedimientos/{id}` | administrador |
+| PUT | `/api/admin/catalogo/procedimientos/{id}/version` o `/visibilidad` | administrador |
+| GET/POST/PUT | `/api/admin/oficinas` y `/api/admin/cuentas` | administrador |
+| GET/POST | `/api/ayuda/tickets` | solicitante |
+| GET | `/api/admin/tickets` | administrador |
+| PUT | `/api/admin/tickets/{id}/respuesta` | administrador |
+
+## Pruebas integradas
+
+Desde la raíz del proyecto, en PowerShell 7:
+
+```powershell
+npm.cmd --prefix frontend ci
+pwsh -NoProfile -File .\pruebas\ejecutar.ps1
+```
+
+La suite compila el backend y el frontend, levanta MySQL en una carpeta temporal y usa puertos locales libres. Usa cuentas y expedientes ficticios. Los registros de cada ejecución quedan en `.local/pruebas/`, incluido `resultado.tap`. Consulta la [matriz de cobertura](pruebas/README.md) para conocer los casos y su alcance.
+
+## Despliegue en AWS
+
+La [guía de EC2](despliegue/README.md) describe cómo instalar la demo y comprobarla por SSH.
 
 ## Compilación
 

@@ -93,12 +93,28 @@ input[type=file] { padding: 7px; min-width: 0; }
 .numero-expediente { font-size: clamp(1.25rem, 3vw, 1.75rem); font-weight: 750; color: var(--accent); }
 .constancia-acciones { margin-top: 16px; }
 .vistas-expedientes { margin-bottom: 14px; }
+.admin-catalogo { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.ayuda-formulario { margin-block: 16px; }
+.ayuda-formulario summary { cursor: pointer; font-weight: 650; }
+.ayuda-formulario summary + form { margin-top: 12px; }
+.review-list span, .review-list strong { overflow-wrap: anywhere; }
 .enlace-notificaciones { display: inline-flex; align-items: center; gap: 5px; }
 .aviso-contador { display: inline-grid; place-items: center; padding: 2px 6px; min-width: 1.35rem; border-radius: 999px; color: white; background: var(--accent); font-size: 0.75em; }
 .aviso { display: grid; gap: 12px; overflow-wrap: anywhere; }
 .aviso-sin-leer { border-inline-start: 4px solid var(--accent); }
 .aviso p { margin-bottom: 6px; }
 .aviso time { color: var(--muted); }
+.reporte-filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); gap: 12px; }
+.reporte-filtros label { margin-bottom: 5px; }
+.reporte-filtros > p, .reporte-acciones { grid-column: 1 / -1; }
+.reporte-indicadores { margin-top: 16px; }
+.tabla-reporte { width: 100%; border-collapse: collapse; }
+.tabla-reporte caption { text-align: left; font-size: 1.12rem; font-weight: 700; margin-bottom: 10px; }
+.tabla-reporte th, .tabla-reporte td { text-align: left; padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.tabla-reporte th:last-child, .tabla-reporte td:last-child { text-align: right; padding-left: 12px; }
+.tabla-reporte tbody tr:last-child > * { border-bottom: 0; }
+.reporte-barra { height: 5px; margin-top: 8px; background: var(--line); border-radius: 4px; }
+.reporte-barra span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
 .filtros-expedientes { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
 .filtros-expedientes > div { flex: 1 1 190px; max-width: 250px; }
 .filtros-expedientes label, .mesa-filtro > label { margin-bottom: 5px; }
@@ -129,7 +145,7 @@ input[type=file] { padding: 7px; min-width: 0; }
   .topbar-inner { gap: 10px; }
   .topbar-inner { align-items: flex-start; flex-direction: column; }
   .topbar nav { gap: 8px 12px; font-size: 0.875rem; }
-  .filters, .home-grid, .detail-grid, .review-grid { grid-template-columns: 1fr; }
+  .filters, .home-grid, .detail-grid, .review-grid, .admin-catalogo { grid-template-columns: 1fr; }
   .oficina-indicadores { gap: 8px; }
   .oficina-indicadores .card { padding: 12px 8px; }
   .result { align-items: flex-start; flex-direction: column; }

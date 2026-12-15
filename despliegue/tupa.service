@@ -1,0 +1,23 @@
+[Unit]
+Description=Plataforma TUPA UNSAAC
+Wants=network-online.target
+After=network-online.target mysql.service
+
+[Service]
+User=tupa
+Group=tupa
+WorkingDirectory=/opt/tupa
+EnvironmentFile=/etc/tupa/tupa.env
+ExecStart=/usr/bin/java -Xms64m -Xmx256m -jar /opt/tupa/tupa.jar
+Restart=on-failure
+RestartSec=5s
+StateDirectory=tupa
+StateDirectoryMode=0700
+UMask=0077
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

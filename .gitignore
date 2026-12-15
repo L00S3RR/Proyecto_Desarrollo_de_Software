@@ -13,3 +13,11 @@
 /Propuesta_Arquitectura_Sistema_Tramites.md
 /Proyecto Semestre 2026-2.pdf
 /README.local.md
+
+# Metadatos de IDE (Eclipse / Spring Tool Suite)
+/.metadata/
+/.project
+/.settings/
+/backend/.classpath
+/backend/.project
+/backend/.settings/

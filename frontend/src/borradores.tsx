@@ -23,7 +23,7 @@ export function MisTramites() {
     <section aria-labelledby="mis-tramites">
       <h1 id="mis-tramites">Mis trámites</h1>
       <p className="intro">Continúa tus borradores y consulta las solicitudes que ya enviaste.</p>
-      <p><Link to="/mis-tramites/notificaciones">Ver notificaciones</Link></p>
+      <p className="form-actions"><Link to="/mis-tramites/notificaciones">Ver notificaciones</Link><Link to="/mis-tramites/ayuda">Centro de ayuda</Link></p>
       <h2>Borradores</h2>
       {resultado.state === 'loading' && <p role="status">Cargando borradores…</p>}
       {resultado.state === 'error' && <ErrorCarga status={resultado.status} />}

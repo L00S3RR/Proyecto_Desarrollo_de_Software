@@ -9,6 +9,10 @@ import { BandejaMesa, DetalleMesa } from './mesa';
 import { BandejaOficina, DetalleOficina } from './oficina';
 import { SubsanarExpediente } from './subsanacion';
 import { EnlaceNotificaciones, Notificaciones, ProveedorNotificaciones } from './notificaciones';
+import { ReportesTramites } from './reportes';
+import { Administracion, CuentasAdmin, OficinasAdmin } from './administracion';
+import { CatalogoAdmin } from './catalogo-admin';
+import { Ayuda } from './ayuda';
 import { Acceso, EnlaceSesion, ProveedorSesion, RequiereSesion } from './sesion';
 import './styles.css';
 
@@ -65,16 +69,23 @@ function App() {
           <Route path="/acceso" element={<Acceso />} />
           <Route path="/mis-tramites" element={<RequiereSesion><MisTramites /></RequiereSesion>} />
           <Route path="/mis-tramites/notificaciones" element={<RequiereSesion><Notificaciones /></RequiereSesion>} />
+          <Route path="/mis-tramites/ayuda" element={<RequiereSesion><Ayuda /></RequiereSesion>} />
           <Route path="/mis-tramites/nuevo" element={<RequiereSesion><NuevoBorrador /></RequiereSesion>} />
           <Route path="/mis-tramites/:id" element={<RequiereSesion><EditarBorrador /></RequiereSesion>} />
           <Route path="/mis-tramites/:id/documentos" element={<RequiereSesion><DocumentosBorrador /></RequiereSesion>} />
           <Route path="/mis-tramites/:id/revision" element={<RequiereSesion><RevisionTramite /></RequiereSesion>} />
           <Route path="/mis-tramites/:id/constancia" element={<RequiereSesion><ConstanciaTramite /></RequiereSesion>} />
           <Route path="/mis-tramites/:id/subsanacion" element={<RequiereSesion><SubsanarExpediente /></RequiereSesion>} />
-          <Route path="/mesa-de-partes" element={<RequiereSesion rol="MESA_PARTES"><BandejaMesa /></RequiereSesion>} />
-          <Route path="/mesa-de-partes/:id" element={<RequiereSesion rol="MESA_PARTES"><DetalleMesa /></RequiereSesion>} />
-          <Route path="/oficina" element={<RequiereSesion rol="OFICINA"><BandejaOficina /></RequiereSesion>} />
-          <Route path="/oficina/:id" element={<RequiereSesion rol="OFICINA"><DetalleOficina /></RequiereSesion>} />
+          <Route path="/mesa-de-partes" element={<RequiereSesion roles={['MESA_PARTES']}><BandejaMesa /></RequiereSesion>} />
+          <Route path="/mesa-de-partes/:id" element={<RequiereSesion roles={['MESA_PARTES']}><DetalleMesa /></RequiereSesion>} />
+          <Route path="/oficina" element={<RequiereSesion roles={['OFICINA']}><BandejaOficina /></RequiereSesion>} />
+          <Route path="/oficina/:id" element={<RequiereSesion roles={['OFICINA']}><DetalleOficina /></RequiereSesion>} />
+          <Route path="/reportes" element={<RequiereSesion roles={['ADMINISTRADOR', 'OFICINA']}><ReportesTramites /></RequiereSesion>} />
+          <Route path="/administracion" element={<RequiereSesion roles={['ADMINISTRADOR']}><Administracion /></RequiereSesion>} />
+          <Route path="/administracion/catalogo" element={<RequiereSesion roles={['ADMINISTRADOR']}><CatalogoAdmin /></RequiereSesion>} />
+          <Route path="/administracion/cuentas" element={<RequiereSesion roles={['ADMINISTRADOR']}><CuentasAdmin /></RequiereSesion>} />
+          <Route path="/administracion/oficinas" element={<RequiereSesion roles={['ADMINISTRADOR']}><OficinasAdmin /></RequiereSesion>} />
+          <Route path="/administracion/ayuda" element={<RequiereSesion roles={['ADMINISTRADOR']}><Ayuda gestion /></RequiereSesion>} />
           <Route path="*" element={<section><h1>Página no disponible</h1><Link to="/catalogo">Ir al catálogo</Link></section>} />
         </Routes>
       </main>
