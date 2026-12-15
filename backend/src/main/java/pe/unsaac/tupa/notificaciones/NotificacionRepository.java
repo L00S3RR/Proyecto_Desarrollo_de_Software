@@ -15,7 +15,7 @@ public class NotificacionRepository {
             JOIN tramite t ON t.id = m.tramite_id AND t.solicitante_id = n.destinatario_id
             """;
     private static final String ACCESO = """
-            WHERE c.correo = :correo AND c.habilitada AND c.rol = 'SOLICITANTE'
+            WHERE c.correo = :correo AND c.habilitada
             """;
 
     private final JdbcClient jdbc;
