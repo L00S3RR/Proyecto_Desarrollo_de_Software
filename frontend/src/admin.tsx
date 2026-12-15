@@ -51,7 +51,8 @@ function AdminProcedimientos() {
 
   async function crear(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    const datos = new FormData(evento.currentTarget);
+    const formulario = evento.currentTarget;
+    const datos = new FormData(formulario);
     setMensaje(''); setError('');
     try {
       await modificar('/api/admin/procedimientos', 'POST', {
@@ -63,7 +64,7 @@ function AdminProcedimientos() {
         costo: Number(datos.get('costo')),
         plazoDiasHabiles: Number(datos.get('plazoDiasHabiles')),
       });
-      evento.currentTarget.reset();
+      formulario.reset();
       setMensaje('Procedimiento creado.');
       setRevision(r => r + 1);
     } catch (fallo) {
@@ -74,7 +75,8 @@ function AdminProcedimientos() {
   async function crearVersion(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     if (!versionPara) return;
-    const datos = new FormData(evento.currentTarget);
+    const formulario = evento.currentTarget;
+    const datos = new FormData(formulario);
     setMensaje(''); setError('');
     try {
       await modificar('/api/admin/procedimientos/' + versionPara.id + '/version', 'POST', {
@@ -167,14 +169,15 @@ function AdminCategorias() {
 
   async function crear(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    const datos = new FormData(evento.currentTarget);
+    const formulario = evento.currentTarget;
+    const datos = new FormData(formulario);
     setMensaje(''); setError('');
     try {
       await modificar('/api/admin/categorias', 'POST', {
         codigo: String(datos.get('codigo') ?? '').trim(),
         nombre: String(datos.get('nombre') ?? '').trim(),
       });
-      evento.currentTarget.reset();
+      formulario.reset();
       setMensaje('Categoría creada.');
       setRevision(r => r + 1);
     } catch {
@@ -205,13 +208,14 @@ function AdminOficinas() {
 
   async function crear(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    const datos = new FormData(evento.currentTarget);
+    const formulario = evento.currentTarget;
+    const datos = new FormData(formulario);
     setMensaje(''); setError('');
     try {
       await modificar('/api/admin/oficinas', 'POST', {
         nombre: String(datos.get('nombre') ?? '').trim(),
       });
-      evento.currentTarget.reset();
+      formulario.reset();
       setMensaje('Oficina creada.');
       setRevision(r => r + 1);
     } catch {
@@ -242,7 +246,8 @@ function AdminUsuarios() {
 
   async function crear(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    const datos = new FormData(evento.currentTarget);
+    const formulario = evento.currentTarget;
+    const datos = new FormData(formulario);
     const rol = String(datos.get('rol') ?? '');
     const oficinaId = rol === 'OFICINA' ? Number(datos.get('oficinaId')) : undefined;
     setMensaje(''); setError('');
@@ -254,7 +259,7 @@ function AdminUsuarios() {
         rol,
         oficinaId,
       });
-      evento.currentTarget.reset();
+      formulario.reset();
       setMensaje('Usuario creado.');
       setRevision(r => r + 1);
     } catch (fallo) {
@@ -337,7 +342,8 @@ function AdminRequisitos() {
   async function crear(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     if (!versionId) { setError('Indica el ID de versión.'); return; }
-    const datos = new FormData(evento.currentTarget);
+    const formulario = evento.currentTarget;
+    const datos = new FormData(formulario);
     setMensaje(''); setError('');
     try {
       await modificar('/api/admin/versiones/' + encodeURIComponent(versionId) + '/requisitos', 'POST', {
@@ -347,7 +353,7 @@ function AdminRequisitos() {
         formatosPermitidos: String(datos.get('formatosPermitidos') ?? '').trim() || null,
         orden: Number(datos.get('orden')),
       });
-      evento.currentTarget.reset();
+      formulario.reset();
       setMensaje('Requisito creado.');
       setRevision(r => r + 1);
     } catch {
