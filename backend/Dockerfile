@@ -9,7 +9,11 @@ RUN ./mvnw -q -DskipTests clean package
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-RUN useradd -r -u 1001 tupa && mkdir -p /app/.local/adjuntos && chown -R tupa:tupa /app
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd -r -u 1001 tupa \
+    && mkdir -p /app/.local/adjuntos \
+    && chown -R tupa:tupa /app
 COPY --from=build /app/target/*.jar app.jar
 USER tupa
 EXPOSE 8080
