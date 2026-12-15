@@ -2,7 +2,7 @@ import { createContext, type FormEvent, type ReactNode, useContext, useEffect, u
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ErrorApi, modificar } from './api';
 
-type Rol = 'SOLICITANTE' | 'MESA_PARTES' | 'OFICINA';
+type Rol = 'SOLICITANTE' | 'MESA_PARTES' | 'OFICINA' | 'ADMINISTRADOR';
 type Cuenta = { correo: string; nombre: string; rol: Rol };
 type Estado = Cuenta | 'cargando' | 'error' | null;
 type Auth = {
@@ -57,13 +57,14 @@ export function useSesion() {
   return sesion;
 }
 
-export function RequiereSesion({ children, rol = 'SOLICITANTE' }: { children: ReactNode; rol?: Rol }) {
+export function RequiereSesion({ children, rol = 'SOLICITANTE' }: { children: ReactNode; rol?: Rol | Rol[] }) {
   const { cuenta } = useSesion();
   const { pathname, search } = useLocation();
+  const permitidos = Array.isArray(rol) ? rol : [rol];
   if (cuenta === 'cargando') return <p role="status">Consultando sesión…</p>;
   if (cuenta === 'error') return <p role="alert">No se pudo consultar la sesión. Recarga la página para reintentar.</p>;
   if (!cuenta) return <Navigate to="/acceso" replace state={{ regreso: pathname + search }} />;
-  if (cuenta.rol !== rol) return <p role="alert">Tu cuenta no tiene acceso a esta sección. <Link to={destino(cuenta.rol)}>Volver a tu área</Link>.</p>;
+  if (!permitidos.includes(cuenta.rol)) return <p role="alert">Tu cuenta no tiene acceso a esta sección. <Link to={destino(cuenta.rol)}>Volver a tu área</Link>.</p>;
   return children;
 }
 
@@ -77,6 +78,7 @@ const secciones: Record<Rol, { ruta: string; titulo: string }> = {
   SOLICITANTE: { ruta: '/mis-tramites', titulo: 'Mis trámites' },
   MESA_PARTES: { ruta: '/mesa-de-partes', titulo: 'Mesa de partes' },
   OFICINA: { ruta: '/oficina', titulo: 'Mi oficina' },
+  ADMINISTRADOR: { ruta: '/admin', titulo: 'Administración' },
 };
 
 export function Acceso() {

@@ -10,6 +10,8 @@ import { BandejaOficina, DetalleOficina } from './oficina';
 import { SubsanarExpediente } from './subsanacion';
 import { EnlaceNotificaciones, Notificaciones, ProveedorNotificaciones } from './notificaciones';
 import { Acceso, EnlaceSesion, ProveedorSesion, RequiereSesion } from './sesion';
+import { PanelAdmin } from './admin';
+import { Reportes } from './reportes';
 import './styles.css';
 
 function Inicio() {
@@ -65,6 +67,7 @@ function App() {
           <Route path="/acceso" element={<Acceso />} />
           <Route path="/mis-tramites" element={<RequiereSesion><MisTramites /></RequiereSesion>} />
           <Route path="/mis-tramites/notificaciones" element={<RequiereSesion><Notificaciones /></RequiereSesion>} />
+          <Route path="/notificaciones" element={<RequiereSesion rol={['SOLICITANTE', 'MESA_PARTES', 'OFICINA', 'ADMINISTRADOR']}><Notificaciones /></RequiereSesion>} />
           <Route path="/mis-tramites/nuevo" element={<RequiereSesion><NuevoBorrador /></RequiereSesion>} />
           <Route path="/mis-tramites/:id" element={<RequiereSesion><EditarBorrador /></RequiereSesion>} />
           <Route path="/mis-tramites/:id/documentos" element={<RequiereSesion><DocumentosBorrador /></RequiereSesion>} />
@@ -74,7 +77,9 @@ function App() {
           <Route path="/mesa-de-partes" element={<RequiereSesion rol="MESA_PARTES"><BandejaMesa /></RequiereSesion>} />
           <Route path="/mesa-de-partes/:id" element={<RequiereSesion rol="MESA_PARTES"><DetalleMesa /></RequiereSesion>} />
           <Route path="/oficina" element={<RequiereSesion rol="OFICINA"><BandejaOficina /></RequiereSesion>} />
-          <Route path="/oficina/:id" element={<RequiereSesion rol="OFICINA"><DetalleOficina /></RequiereSesion>} />
+<Route path="/admin" element={<RequiereSesion rol="ADMINISTRADOR"><PanelAdmin /></RequiereSesion>} />
+<Route path="/reportes" element={<RequiereSesion rol={['ADMINISTRADOR', 'OFICINA']}><Reportes /></RequiereSesion>} />
+<Route path="/oficina/:id" element={<RequiereSesion rol="OFICINA"><DetalleOficina /></RequiereSesion>} />
           <Route path="*" element={<section><h1>Página no disponible</h1><Link to="/catalogo">Ir al catálogo</Link></section>} />
         </Routes>
       </main>
